@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tree of Happy Memories</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sky-top: #2d1f4e;
+      --sky-mid: #5c3d6e;
+      --sky-bottom: #c4876a;
+      --horizon: #f0c9a8;
+      --glow-gold: rgba(255, 220, 150, 0.85);
+      --glow-soft: rgba(255, 245, 200, 0.4);
+      --leaf-dark: #1e5c3a;
+      --leaf-mid: #2d8a5c;
+      --leaf-light: #7ecf8a;
+      --trunk: #5c3d2e;
+      --trunk-light: #8b6914;
+      --cream: #fff8f0;
+      --ink: #3d2e3a;
+      --modal-bg: rgba(45, 31, 78, 0.45);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Nunito", system-ui, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #9fc4ff 0%, #b9d5ff 55%, #ffe0b8 100%);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .bg-stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 10% 20%, rgba(255,255,255,0.9), transparent),
+        radial-gradient(2px 2px at 25% 45%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(2px 2px at 40% 15%, rgba(255,245,200,0.8), transparent),
+        radial-gradient(2px 2px at 55% 35%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(2px 2px at 70% 12%, rgba(255,255,255,0.85), transparent),
+        radial-gradient(2px 2px at 85% 50%, rgba(255,245,220,0.7), transparent),
+        radial-gradient(2px 2px at 15% 70%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(2px 2px at 90% 25%, rgba(255,255,255,0.75), transparent);
+      animation: none;
+      opacity: 0.45;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.55; }
+      to { opacity: 1; }
+    }
+
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #fff8d8;
+      border: 2px solid #e4bc6f;
+      border-radius: 50%;
+      opacity: 0;
+      animation: drift-sparkle 12s ease-in-out infinite;
+    }
+
+    @keyframes drift-sparkle {
+      0%, 100% { opacity: 0; transform: translate(0, 0) scale(0.3); }
+      15% { opacity: 0.9; transform: translate(8px, -20px) scale(1); }
+      40% { opacity: 0.4; transform: translate(-12px, -60px) scale(0.6); }
+      70% { opacity: 0.7; transform: translate(20px, -100px) scale(0.8); }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0.8rem 1rem 1rem;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      margin-bottom: 0.25rem;
+    }
+
+    h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(1.75rem, 5vw, 2.35rem);
+      color: var(--cream);
+      text-shadow:
+        0 2px 0 rgba(0,0,0,0.15),
+        0 0 0 rgba(0,0,0,0);
+      letter-spacing: 0.02em;
+      margin: 0 0 0.35rem;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: rgba(255, 248, 240, 0.78);
+      margin: 0 0 0.65rem;
+      font-weight: 400;
+    }
+
+    .btn-primary {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--ink);
+      background: linear-gradient(145deg, #ffe8c8 0%, #ffd4a3 45%, #ffb88c 100%);
+      box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.35) inset,
+        0 4px 20px rgba(255, 180, 120, 0.55),
+        0 8px 32px rgba(0, 0, 0, 0.15);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.45) inset,
+        0 6px 28px rgba(255, 200, 140, 0.7),
+        0 12px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .tree-stage {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 640px);
+      margin-top: 0.2rem;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    .tree-glow {
+      position: absolute;
+      bottom: 6%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96%;
+      height: 30%;
+      border-radius: 50%;
+      background: rgba(98, 205, 124, 0.18);
+      border: 4px solid rgba(27, 90, 62, 0.12);
+      pointer-events: none;
+      animation: none;
+    }
+
+    @keyframes tree-breathe {
+      0%, 100% { opacity: 0.7; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+    }
+
+    .tree-svg-wrap {
+      position: relative;
+      height: 100%;
+      max-height: 100%;
+      width: auto;
+      max-width: min(580px, 100%);
+      aspect-ratio: 4 / 5;
+    }
+
+    .tree-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: none;
+    }
+
+    .foliage-blob {
+      stroke: #1b5a3e;
+      stroke-width: 4;
+      animation: foliage-shimmer 7s ease-in-out infinite;
+    }
+
+    .foliage-blob.b2 { animation-delay: -2s; }
+    .foliage-blob.b3 { animation-delay: -4s; }
+
+    @keyframes foliage-shimmer {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    .fruits-layer {
+      position: absolute;
+      left: 9%;
+      right: 9%;
+      top: 8%;
+      bottom: 18%;
+      pointer-events: none;
+    }
+
+    .fruit {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      margin-left: -30px;
+      margin-top: -30px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      pointer-events: auto;
+      cursor: pointer;
+      border-radius: 50%;
+      transition: transform 0.22s ease;
+    }
+
+    .fruit:hover {
+      transform: scale(1.14);
+      z-index: 5;
+    }
+
+    .fruit:active {
+      transform: scale(1.06);
+    }
+
+    .fruit-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      line-height: 1;
+      background: #ff9f45;
+      border: 4px solid #8a3d14;
+      box-shadow:
+        inset -5px -6px 0 rgba(173, 73, 24, 0.55),
+        inset 4px 5px 0 rgba(255, 197, 135, 0.8),
+        0 4px 0 rgba(106, 48, 18, 0.5);
+      animation: fruit-float 2.8s ease-in-out infinite;
+    }
+
+    .fruit:hover .fruit-inner {
+      animation-play-state: paused;
+    }
+
+    @keyframes fruit-float {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-9px) rotate(3deg); }
+    }
+
+    .fruit .stem-dot {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      margin-left: -6px;
+      background: #4f8d34;
+      border: 2px solid #2c5920;
+      border-radius: 50%;
+      opacity: 1;
+      z-index: 1;
+    }
+
+    .ground {
+      width: min(92%, 500px);
+      height: 30px;
+      margin-top: -12px;
+      border-radius: 50%;
+      background: #76b85d;
+      border: 4px solid #3d7a3f;
+      pointer-events: none;
+    }
+
+    /* Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-bg);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .panel {
+      background: linear-gradient(165deg, #fffefb 0%, #fff5e8 50%, #ffe8d4 100%);
+      border-radius: 24px;
+      padding: 1.5rem 1.5rem 1.35rem;
+      max-width: 400px;
+      width: 100%;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.8) inset,
+        0 24px 48px rgba(45, 31, 78, 0.25),
+        0 0 60px rgba(255, 200, 120, 0.2);
+      transform: scale(0.92) translateY(12px);
+      transition: transform 0.35s cubic-bezier(0.34, 1.2, 0.64, 1);
+    }
+
+    .overlay.open .panel {
+      transform: scale(1) translateY(0);
+    }
+
+    .panel h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.35rem;
+      margin: 0 0 1rem;
+      color: var(--ink);
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-bottom: 0.35rem;
+      color: #5c4a55;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 0.65rem 0.85rem;
+      border: 2px solid rgba(200, 160, 140, 0.45);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: #e8a04a;
+      box-shadow: 0 0 0 4px rgba(255, 200, 120, 0.25);
+    }
+
+    .field textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .emoji-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .emoji-option {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.7);
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .emoji-option:hover {
+      transform: scale(1.08);
+    }
+
+    .emoji-option.selected {
+      border-color: #e8a04a;
+      box-shadow: 0 0 0 3px rgba(255, 200, 120, 0.35);
+      background: #fff;
+    }
+
+    .panel-actions {
+      display: flex;
+      gap: 0.65rem;
+      justify-content: flex-end;
+      margin-top: 1.25rem;
+    }
+
+    .btn-ghost {
+      font-family: inherit;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: #7a6570;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-submit {
+      font-family: inherit;
+      font-weight: 700;
+      padding: 0.65rem 1.25rem;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(145deg, #4a9f6a 0%, #2d7a4e 100%);
+      box-shadow: 0 4px 16px rgba(45, 122, 78, 0.4);
+    }
+
+    .btn-submit:hover {
+      filter: brightness(1.05);
+    }
+
+    /* Memory card */
+    .memory-card .big-emoji {
+      font-size: 3rem;
+      text-align: center;
+      line-height: 1;
+      margin-bottom: 0.75rem;
+      filter: drop-shadow(0 4px 12px rgba(255, 180, 100, 0.4));
+    }
+
+    .memory-card .memory-text {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: #4a3d45;
+      margin: 0 0 1rem;
+    }
+
+    .memory-card .memory-meta {
+      border-top: 1px dashed rgba(200, 170, 150, 0.6);
+      padding-top: 0.85rem;
+      margin: 0;
+    }
+
+    .memory-card .memory-name-line {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #4a3d45;
+      margin: 0 0 0.35rem;
+    }
+
+    .memory-card .memory-date-line {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #8b7355;
+      margin: 0;
+    }
+
+    .close-x {
+      position: absolute;
+      top: 0.85rem;
+      right: 0.85rem;
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.06);
+      cursor: pointer;
+      font-size: 1.25rem;
+      line-height: 1;
+      color: #6a5a62;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .close-x:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .panel-wrap {
+      position: relative;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: rgba(255, 248, 240, 0.55);
+      margin-top: 0.35rem;
+      text-align: center;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-stars" aria-hidden="true"></div>
+  <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header>
+      <h1>Tree of Happy Memories</h1>
+      <p class="subtitle">Plant a little joy — watch the tree smile 😊</p>
+      <button type="button" class="btn-primary" id="openForm">Add a Memory</button>
+    </header>
+
+    <div class="tree-stage">
+      <div class="tree-glow" aria-hidden="true"></div>
+      <div class="tree-svg-wrap">
+        <svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M175 480 L185 320 L215 320 L225 480 Z" fill="#8b5a3a" stroke="#56311f" stroke-width="4" />
+          <path d="M168 340 Q165 335 172 332 L228 332 Q235 335 232 340 L220 480 L180 480 Z" fill="#9f6a45" stroke="#56311f" stroke-width="3" />
+          <ellipse class="foliage-blob b1" cx="200" cy="200" rx="130" ry="115" fill="#56c56f" />
+          <ellipse class="foliage-blob b2" cx="130" cy="260" rx="95" ry="88" fill="#4abf66" />
+          <ellipse class="foliage-blob b3" cx="275" cy="255" rx="100" ry="92" fill="#6ace7a" />
+          <circle cx="200" cy="165" r="8" fill="#89e596" stroke="#1b5a3e" stroke-width="2" />
+          <circle cx="150" cy="220" r="5" fill="#89e596" stroke="#1b5a3e" stroke-width="2" />
+          <circle cx="260" cy="210" r="6" fill="#89e596" stroke="#1b5a3e" stroke-width="2" />
+          <circle cx="220" cy="280" r="4" fill="#89e596" stroke="#1b5a3e" stroke-width="2" />
+        </svg>
+        <div class="fruits-layer" id="fruitsLayer"></div>
+      </div>
+    </div>
+    <div class="ground" aria-hidden="true"></div>
+    <p class="hint">Memories are saved on this device only.</p>
+  </div>
+
+  <div class="overlay" id="formOverlay" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div class="panel-wrap">
+      <div class="panel">
+        <h2 id="formTitle">New happy memory</h2>
+        <form id="memoryForm">
+          <div class="field">
+            <label for="memoryText">Your memory</label>
+            <textarea id="memoryText" name="memoryText" placeholder="What made you smile?" required maxlength="500"></textarea>
+          </div>
+          <div class="field">
+            <label for="memoryName">Your name</label>
+            <input type="text" id="memoryName" name="memoryName" placeholder="e.g. Alex" required maxlength="60" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label id="moodLabel" style="display:block;margin-bottom:0.35rem;font-weight:600;font-size:0.85rem;color:#5c4a55;">Mood</label>
+            <div class="emoji-picker" id="emojiPicker" role="group" aria-labelledby="moodLabel"></div>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="btn-ghost" id="cancelForm">Cancel</button>
+            <button type="submit" class="btn-submit">Hang on the tree</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="cardOverlay" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <div class="panel-wrap">
+      <button type="button" class="close-x" id="closeCard" aria-label="Close">×</button>
+      <div class="panel memory-card" style="padding-top:2rem;">
+        <div class="big-emoji" id="cardEmoji" aria-hidden="true"></div>
+        <h2 id="cardTitle" class="sr-only">Memory</h2>
+        <p class="memory-text" id="cardText"></p>
+        <div class="memory-meta">
+          <p class="memory-name-line" id="cardName"></p>
+          <p class="memory-date-line" id="cardDate"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "treeOfHappyMemories_v1";
+      const MOODS = ["😊", "🥰", "✨", "🌟", "💛", "🌈", "🦋", "☀️", "🌸", "💫", "🍀", "🎈"];
+
+      let memories = [];
+      let selectedMood = MOODS[0];
+
+      const fruitsLayer = document.getElementById("fruitsLayer");
+      const formOverlay = document.getElementById("formOverlay");
+      const cardOverlay = document.getElementById("cardOverlay");
+      const memoryForm = document.getElementById("memoryForm");
+      const openFormBtn = document.getElementById("openForm");
+      const cancelForm = document.getElementById("cancelForm");
+      const emojiPicker = document.getElementById("emojiPicker");
+      const cardTitle = document.getElementById("cardTitle");
+      const cardEmoji = document.getElementById("cardEmoji");
+      const cardText = document.getElementById("cardText");
+      const cardName = document.getElementById("cardName");
+      const cardDate = document.getElementById("cardDate");
+      const closeCard = document.getElementById("closeCard");
+      const sparklesRoot = document.getElementById("sparkles");
+
+      function loadMemories() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              let needSave = false;
+              memories = parsed.map(function (item) {
+                if (!item.createdAt) {
+                  const match = String(item.id || "").match(/^m_(\d+)_/);
+                  if (match) {
+                    item.createdAt = new Date(parseInt(match[1], 10)).toISOString();
+                    needSave = true;
+                  }
+                }
+                return item;
+              });
+              if (needSave) saveMemories();
+            }
+          }
+        } catch (e) {
+          memories = [];
+        }
+      }
+
+      function saveMemories() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
+      }
+
+      function randomBranchPosition() {
+        const left = 18 + Math.random() * 64;
+        const top = 12 + Math.random() * 58;
+        return { leftPct: left, topPct: top };
+      }
+
+      function hashDelay(id) {
+        let h = 0;
+        for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+        return (h % 2000) / 1000;
+      }
+
+      function renderFruits() {
+        fruitsLayer.innerHTML = "";
+        memories.forEach(function (m) {
+          const el = document.createElement("button");
+          el.type = "button";
+          el.className = "fruit";
+          el.style.left = m.leftPct + "%";
+          el.style.top = m.topPct + "%";
+          el.style.animationDelay = hashDelay(m.id) + "s, " + (hashDelay(m.id + "g") * 0.5) + "s";
+          el.setAttribute("aria-label", safeAriaLabel(m.name));
+          el.innerHTML =
+            '<span class="fruit-inner"><span class="stem-dot" aria-hidden="true"></span><span class="fruit-emoji" aria-hidden="true">' +
+            escapeHtml(m.mood) +
+            "</span></span>";
+          el.addEventListener("click", function () {
+            openCard(m);
+          });
+          fruitsLayer.appendChild(el);
+        });
+      }
+
+      function escapeHtml(text) {
+        const d = document.createElement("div");
+        d.textContent = text;
+        return d.innerHTML;
+      }
+
+      function safeAriaLabel(name) {
+        return "Memory from " + String(name).replace(/[\u0000-\u001F"\\]/g, " ");
+      }
+
+      function getMemoryDate(m) {
+        if (m.createdAt) {
+          const d = new Date(m.createdAt);
+          if (!isNaN(d.getTime())) return d;
+        }
+        const match = String(m.id || "").match(/^m_(\d+)_/);
+        if (match) {
+          const d = new Date(parseInt(match[1], 10));
+          if (!isNaN(d.getTime())) return d;
+        }
+        return null;
+      }
+
+      function formatAddedDate(d) {
+        if (!d || isNaN(d.getTime())) return "";
+        return (
+          "Added " +
+          d.toLocaleDateString(undefined, {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+          })
+        );
+      }
+
+      function openForm() {
+        formOverlay.classList.add("open");
+        document.getElementById("memoryText").focus();
+      }
+
+      function closeForm() {
+        formOverlay.classList.remove("open");
+        memoryForm.reset();
+        setSelectedMood(MOODS[0]);
+      }
+
+      function openCard(m) {
+        const when = getMemoryDate(m);
+        const dateLine = formatAddedDate(when);
+        cardName.textContent = m.name;
+        cardDate.textContent = dateLine || "Added earlier";
+        cardTitle.textContent =
+          "Memory from " + m.name + (dateLine ? ", " + dateLine : "");
+        cardEmoji.textContent = m.mood;
+        cardText.textContent = m.text;
+        cardOverlay.classList.add("open");
+      }
+
+      function closeCardFn() {
+        cardOverlay.classList.remove("open");
+      }
+
+      function setSelectedMood(emoji) {
+        selectedMood = emoji;
+        emojiPicker.querySelectorAll(".emoji-option").forEach(function (btn) {
+          btn.classList.toggle("selected", btn.dataset.emoji === emoji);
+        });
+      }
+
+      function buildEmojiPicker() {
+        MOODS.forEach(function (emo) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "emoji-option" + (emo === selectedMood ? " selected" : "");
+          b.dataset.emoji = emo;
+          b.textContent = emo;
+          b.setAttribute("aria-pressed", emo === selectedMood ? "true" : "false");
+          b.addEventListener("click", function () {
+            setSelectedMood(emo);
+            emojiPicker.querySelectorAll(".emoji-option").forEach(function (x) {
+              x.setAttribute("aria-pressed", x.dataset.emoji === emo ? "true" : "false");
+            });
+          });
+          emojiPicker.appendChild(b);
+        });
+      }
+
+      function spawnSparkles() {
+        for (let i = 0; i < 14; i++) {
+          const s = document.createElement("div");
+          s.className = "sparkle";
+          s.style.left = Math.random() * 100 + "%";
+          s.style.top = Math.random() * 70 + "%";
+          s.style.animationDelay = Math.random() * 10 + "s";
+          sparklesRoot.appendChild(s);
+        }
+      }
+
+      memoryForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const text = document.getElementById("memoryText").value.trim();
+        const name = document.getElementById("memoryName").value.trim();
+        if (!text || !name) return;
+        const pos = randomBranchPosition();
+        const m = {
+          id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9),
+          text: text,
+          name: name,
+          mood: selectedMood,
+          createdAt: new Date().toISOString(),
+          leftPct: pos.leftPct,
+          topPct: pos.topPct
+        };
+        memories.push(m);
+        saveMemories();
+        renderFruits();
+        closeForm();
+        openCard(m);
+      });
+
+      openFormBtn.addEventListener("click", openForm);
+      cancelForm.addEventListener("click", closeForm);
+      formOverlay.addEventListener("click", function (e) {
+        if (e.target === formOverlay) closeForm();
+      });
+      cardOverlay.addEventListener("click", function (e) {
+        if (e.target === cardOverlay) closeCardFn();
+      });
+      closeCard.addEventListener("click", closeCardFn);
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          if (cardOverlay.classList.contains("open")) closeCardFn();
+          else if (formOverlay.classList.contains("open")) closeForm();
+        }
+      });
+
+      loadMemories();
+      buildEmojiPicker();
+      renderFruits();
+      spawnSparkles();
+    })();
+  </script>
+</body>
+</html>
